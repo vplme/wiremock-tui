@@ -322,8 +322,10 @@ Stores last-used url, poll interval, theme, and optionally **named profiles**
    clear journal / reset journal / reset scenarios / global reset. Commit.
 8. **Polish:** auto-poll toggle, help overlay, status/error line, online indicator, theming,
    config profiles, empty/error states. Commit.
-9. **Docs:** rewrite `README.md` (install, usage, screenshots/asciinema, keybindings table).
-   Optional: clipboard copy, release workflow building binaries for linux/macos. Commit.
+9. **Docs + release:** rewrite `README.md` (install, usage, screenshots/asciinema, keybindings
+   table). Add `LICENSE` (**MIT**) and `license = "MIT"` in `Cargo.toml`. Add a tag-triggered
+   **release workflow** that cross-compiles binaries for Linux (x86_64-gnu + musl static) and
+   macOS (x86_64 + aarch64) and attaches them to the GitHub Release. Optional: clipboard copy. Commit.
 
 Each milestone ends green (`cargo clippy` + `cargo test`) and is pushed to
 `claude/wiremock-tui-plan-zlg6a5`.
@@ -336,6 +338,10 @@ Each milestone ends green (`cargo clippy` + `cargo test`) and is pushed to
 - Connection: **client to a running instance** (no local process management).
 - TLS: **rustls** (no OpenSSL dependency).
 - Detail rendering: **raw pretty-printed JSON** (lossless), not typed projection.
+- License: **MIT**.
+- CI/distribution: **full release CI** — fmt/clippy/test on push/PR, plus a tag-triggered
+  workflow that builds prebuilt binaries (Linux gnu+musl, macOS x86_64+aarch64) and publishes
+  them to GitHub Releases.
 
 ## 13. Future (v2+) ideas
 - Create/edit mappings via `$EDITOR` round-trip with client-side JSON validation.
