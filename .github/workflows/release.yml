@@ -59,3 +59,24 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.ASSET }}
+
+  bump-tap:
+    name: Bump Homebrew formula
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+
+      - name: Open bump PR against tap
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          brew tap vplme/tap
+          brew bump-formula-pr \
+            --no-browse \
+            --no-audit \
+            --tag="$TAG" \
+            --version="${TAG#v}" \
+            vplme/tap/wiremock-tui
