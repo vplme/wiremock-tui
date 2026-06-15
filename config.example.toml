@@ -1,0 +1,22 @@
+# Example wiremock-tui configuration.
+#
+# Place this at your OS config dir (e.g. ~/.config/wiremock-tui/config.toml)
+# or pass it explicitly with --config. CLI flags and environment variables
+# override anything set here.
+
+# Default server and behaviour.
+url = "http://localhost:8080"
+# token = "my-bearer-token"
+# basic = "user:pass"
+timeout = 5000   # HTTP timeout in ms
+poll = 2000      # auto-poll interval in ms (when toggled on with R)
+limit = 1000     # max mappings/requests to fetch
+insecure = false # accept invalid TLS certs
+
+# Named profiles let you switch servers quickly with --profile <name>.
+[profiles.local]
+url = "http://localhost:8080"
+
+[profiles.staging]
+url = "https://wiremock.staging.example.com"
+# token = "..."
