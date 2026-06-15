@@ -64,19 +64,48 @@ jobs:
     name: Bump Homebrew formula
     needs: build
     runs-on: ubuntu-latest
+    env:
+      TAP_REPO: vplme/homebrew-tap
+      SOURCE_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
     steps:
-      - name: Set up Homebrew
-        uses: Homebrew/actions/setup-homebrew@main
+      - name: Check out source (for the update script)
+        uses: actions/checkout@v4
 
-      - name: Open bump PR against tap
+      - name: Check out tap
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TAP_REPO }}
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Update formula and open PR
         env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
-          brew tap vplme/tap
-          brew bump-formula-pr \
-            --no-browse \
-            --no-audit \
-            --tag="$TAG" \
-            --version="${TAG#v}" \
-            vplme/tap/wiremock-tui
+          set -euo pipefail
+          formula="tap/Formula/wiremock-tui.rb"
+
+          .github/scripts/update-homebrew-formula.sh "$TAG" "$formula"
+
+          cd tap
+          if git diff --quiet -- Formula/wiremock-tui.rb; then
+            echo "Formula already up to date for $TAG; nothing to do."
+            exit 0
+          fi
+
+          branch="wiremock-tui-${TAG}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add Formula/wiremock-tui.rb
+          git commit -m "wiremock-tui ${TAG#v}"
+          git push --force-with-lease origin "$branch"
+
+          gh pr create \
+            --repo "$TAP_REPO" \
+            --base main \
+            --head "$branch" \
+            --title "wiremock-tui ${TAG#v}" \
+            --body "Automated formula bump for [\`wiremock-tui\` ${TAG}](https://github.com/${SOURCE_REPO}/releases/tag/${TAG}). Updates the source \`url\`/\`sha256\` and the prebuilt resource checksums." \
+            || echo "PR already exists for $branch; pushed update."
