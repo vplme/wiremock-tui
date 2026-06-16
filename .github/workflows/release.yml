@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to bump the Homebrew formula for (e.g. v0.0.1). Runs only the bump-tap job."
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -11,6 +17,7 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.target }}
+    if: github.event_name == 'push'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -63,11 +70,14 @@ jobs:
   bump-tap:
     name: Bump Homebrew formula
     needs: build
+    # `needs: build` is skipped (not failed) on workflow_dispatch because build
+    # is gated to push events; allow this job to run anyway in that case.
+    if: always() && (needs.build.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     env:
       TAP_REPO: vplme/homebrew-tap
       SOURCE_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - name: Check out source (for the update script)
         uses: actions/checkout@v4
